@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TSA Prediction Analysis</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f5f5f5;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            background: #f5f5f5;
+            border: none;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            background: #e8e8e8;
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 40px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .form-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 0.95em;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group small {
+            margin-top: 5px;
+            color: #888;
+            font-size: 0.85em;
+        }
+
+        .weights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .weight-input {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .weight-input label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .weight-input input {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .results {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .results h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .result-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .result-section h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .result-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .result-item label {
+            font-size: 0.85em;
+            color: #888;
+            margin-bottom: 5px;
+        }
+
+        .result-item .value {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .recommendation {
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 1.2em;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .recommendation.buy {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        .recommendation.sell {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        .recommendation.hold {
+            background: #fff3cd;
+            color: #856404;
+            border: 2px solid #ffeaa7;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+            font-size: 1.1em;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+
+        .info-box p {
+            margin: 5px 0;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✈️ TSA Prediction Analysis</h1>
+            <p>Analyze TSA travel predictions against Polymarket odds</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('predict')">Prediction</button>
+            <button class="tab" onclick="switchTab('backtest')">Backtest</button>
+        </div>
+
+        <!-- Prediction Tab -->
+        <div id="predict-tab" class="tab-content active">
+            <form id="predict-form">
+                <div class="form-section">
+                    <h3>Market Parameters</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="date">Target Date *</label>
+                            <input type="date" id="date" name="date" required>
+                            <small>Date to predict TSA passenger volume</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="threshold">Passenger Threshold *</label>
+                            <input type="number" id="threshold" name="threshold" required min="0" step="1000" placeholder="3100000">
+                            <small>Threshold for the market (e.g., 3,100,000)</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="odds">Polymarket Odds *</label>
+                            <input type="number" id="odds" name="odds" required min="0" max="1" step="0.01" placeholder="0.65">
+                            <small>Current market odds (0-1, e.g., 0.65 = 65%)</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="question">Market Question</label>
+                            <input type="text" id="question" name="question" placeholder="Will there be >3.1M TSA travelers on Nov 28?">
+                            <small>Optional description of the market</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Model Weights (Optional)</h3>
+                    <div class="info-box">
+                        <p><strong>Note:</strong> Weights must sum to 1.0. Leave empty to use defaults.</p>
+                    </div>
+                    <div class="weights-grid">
+                        <div class="weight-input">
+                            <label>Historical Average</label>
+                            <input type="number" id="weight_historical_avg" name="weight_historical_avg" min="0" max="1" step="0.01" value="{{ default_weights.historical_avg }}">
+                        </div>
+                        <div class="weight-input">
+                            <label>YoY Growth</label>
+                            <input type="number" id="weight_yoy_growth" name="weight_yoy_growth" min="0" max="1" step="0.01" value="{{ default_weights.yoy_growth }}">
+                        </div>
+                        <div class="weight-input">
+                            <label>Weather Impact</label>
+                            <input type="number" id="weight_weather_impact" name="weight_weather_impact" min="0" max="1" step="0.01" value="{{ default_weights.weather_impact }}">
+                        </div>
+                        <div class="weight-input">
+                            <label>Google Trends</label>
+                            <input type="number" id="weight_google_trends" name="weight_google_trends" min="0" max="1" step="0.01" value="{{ default_weights.google_trends }}">
+                        </div>
+                        <div class="weight-input">
+                            <label>Gas Prices</label>
+                            <input type="number" id="weight_gas_prices" name="weight_gas_prices" min="0" max="1" step="0.01" value="{{ default_weights.gas_prices }}">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Data Sources (Optional)</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="openweather_api_key">OpenWeather API Key</label>
+                            <input type="text" id="openweather_api_key" name="openweather_api_key" placeholder="{{ default_api_key }}" value="{{ default_api_key }}">
+                            <small>Get free key at openweathermap.org</small>
+                        </div>
+                        <div class="form-group">
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="google_trends_enabled" name="google_trends_enabled" {% if google_trends_enabled %}checked{% endif %}>
+                                <label for="google_trends_enabled">Enable Google Trends</label>
+                            </div>
+                            <small>May have network restrictions</small>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn">Analyze Prediction</button>
+            </form>
+
+            <div class="loading" id="predict-loading">Loading prediction...</div>
+            <div class="error" id="predict-error"></div>
+            <div class="results" id="predict-results"></div>
+        </div>
+
+        <!-- Backtest Tab -->
+        <div id="backtest-tab" class="tab-content">
+            <form id="backtest-form">
+                <div class="form-section">
+                    <h3>Backtest Parameters</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="start_date">Start Date *</label>
+                            <input type="date" id="start_date" name="start_date" required>
+                            <small>Start date for backtesting</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="end_date">End Date *</label>
+                            <input type="date" id="end_date" name="end_date" required>
+                            <small>End date for backtesting</small>
+                        </div>
+                        <div class="form-group">
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="optimize" name="optimize">
+                                <label for="optimize">Optimize Model Weights</label>
+                            </div>
+                            <small>Runs 100 iterations to find optimal weights</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Model Weights (Optional)</h3>
+                    <div class="info-box">
+                        <p><strong>Note:</strong> Weights must sum to 1.0. Leave empty to use defaults. Ignored if optimization is enabled.</p>
+                    </div>
+                    <div class="weights-grid">
+                        <div class="weight-input">
+                            <label>Historical Average</label>
+                            <input type="number" id="backtest_weight_historical_avg" name="backtest_weight_historical_avg" min="0" max="1" step="0.01" value="{{ default_weights.historical_avg }}">
+                        </div>
+                        <div class="weight-input">
+                            <label>YoY Growth</label>
+                            <input type="number" id="backtest_weight_yoy_growth" name="backtest_weight_yoy_growth" min="0" max="1" step="0.01" value="{{ default_weights.yoy_growth }}">
+                        </div>
+                        <div class="weight-input">
+                            <label>Weather Impact</label>
+                            <input type="number" id="backtest_weight_weather_impact" name="backtest_weight_weather_impact" min="0" max="1" step="0.01" value="{{ default_weights.weather_impact }}">
+                        </div>
+                        <div class="weight-input">
+                            <label>Google Trends</label>
+                            <input type="number" id="backtest_weight_google_trends" name="backtest_weight_google_trends" min="0" max="1" step="0.01" value="{{ default_weights.google_trends }}">
+                        </div>
+                        <div class="weight-input">
+                            <label>Gas Prices</label>
+                            <input type="number" id="backtest_weight_gas_prices" name="backtest_weight_gas_prices" min="0" max="1" step="0.01" value="{{ default_weights.gas_prices }}">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn">Run Backtest</button>
+            </form>
+
+            <div class="loading" id="backtest-loading">Running backtest...</div>
+            <div class="error" id="backtest-error"></div>
+            <div class="results" id="backtest-results"></div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tabName + '-tab').classList.add('active');
+        }
+
+        // Prediction form handler
+        document.getElementById('predict-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const loading = document.getElementById('predict-loading');
+            const error = document.getElementById('predict-error');
+            const results = document.getElementById('predict-results');
+            
+            loading.classList.add('show');
+            error.classList.remove('show');
+            results.classList.remove('show');
+            
+            // Collect form data
+            const formData = {
+                date: document.getElementById('date').value,
+                threshold: parseFloat(document.getElementById('threshold').value),
+                odds: parseFloat(document.getElementById('odds').value),
+                question: document.getElementById('question').value || 'Custom prediction',
+                openweather_api_key: document.getElementById('openweather_api_key').value || null,
+                google_trends_enabled: document.getElementById('google_trends_enabled').checked
+            };
+            
+            // Collect weights if provided
+            const weights = {};
+            const weightInputs = ['historical_avg', 'yoy_growth', 'weather_impact', 'google_trends', 'gas_prices'];
+            let hasWeights = false;
+            weightInputs.forEach(key => {
+                const value = parseFloat(document.getElementById('weight_' + key).value);
+                if (value && !isNaN(value)) {
+                    weights[key] = value;
+                    hasWeights = true;
+                }
+            });
+            if (hasWeights) formData.weights = weights;
+            
+            try {
+                const response = await fetch('/api/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                
+                loading.classList.remove('show');
+                
+                if (!response.ok) {
+                    error.textContent = data.error || 'An error occurred';
+                    error.classList.add('show');
+                    return;
+                }
+                
+                // Display results
+                displayPredictionResults(data);
+                results.classList.add('show');
+            } catch (err) {
+                loading.classList.remove('show');
+                error.textContent = 'Network error: ' + err.message;
+                error.classList.add('show');
+            }
+        });
+        
+        function displayPredictionResults(data) {
+            const results = document.getElementById('predict-results');
+            
+            let html = `
+                <h3>Prediction Results</h3>
+                
+                <div class="result-section">
+                    <h4>Market Information</h4>
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <label>Target Date</label>
+                            <div class="value">${data.target_date}</div>
+                        </div>
+                        <div class="result-item">
+                            <label>Threshold</label>
+                            <div class="value">${data.threshold} passengers</div>
+                        </div>
+                        <div class="result-item">
+                            <label>Current Odds</label>
+                            <div class="value">${data.current_odds}</div>
+                        </div>
+                        <div class="result-item">
+                            <label>Question</label>
+                            <div class="value">${data.question}</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="result-section">
+                    <h4>Prediction</h4>
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <label>Final Prediction</label>
+                            <div class="value" style="font-size: 2em; color: #667eea;">${data.prediction.value} passengers</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="result-section">
+                    <h4>Component Breakdown</h4>
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <label>Historical Average</label>
+                            <div class="value">${data.components.historical_avg} passengers</div>
+                        </div>
+                        <div class="result-item">
+                            <label>YoY Growth Factor</label>
+                            <div class="value">${data.components.yoy_factor}</div>
+                        </div>
+                        <div class="result-item">
+                            <label>Weather Factor</label>
+                            <div class="value">${data.components.weather_factor}</div>
+                        </div>
+                        <div class="result-item">
+                            <label>Trends Factor</label>
+                            <div class="value">${data.components.trends_factor}</div>
+                        </div>
+                        <div class="result-item">
+                            <label>Gas Price Factor</label>
+                            <div class="value">${data.components.gas_factor}</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="result-section">
+                    <h4>Analysis</h4>
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <label>Difference from Threshold</label>
+                            <div class="value">${data.analysis.diff_from_threshold} passengers</div>
+                        </div>
+                        <div class="result-item">
+                            <label>Direction</label>
+                            <div class="value">${data.analysis.pct_diff} ${data.analysis.direction}</div>
+                        </div>
+                        <div class="result-item">
+                            <label>Model Probability</label>
+                            <div class="value">${data.analysis.model_probability}</div>
+                        </div>
+                        <div class="result-item">
+                            <label>Edge</label>
+                            <div class="value" style="font-size: 1.5em; color: ${parseFloat(data.analysis.edge) > 0 ? '#28a745' : '#dc3545'};">${data.analysis.edge}</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="recommendation ${data.analysis.recommendation_type}">
+                    ${data.analysis.recommendation}
+                </div>
+                
+                <div class="result-section">
+                    <h4>Data Sources</h4>
+                    <p><strong>TSA Data:</strong> ${data.data_sources.tsa_data_type}</p>
+                    <p><strong>Weather:</strong> ${data.data_sources.weather}</p>
+                    <p><strong>Google Trends:</strong> ${data.data_sources.trends}</p>
+                </div>
+            `;
+            
+            results.innerHTML = html;
+        }
+        
+        // Backtest form handler
+        document.getElementById('backtest-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const loading = document.getElementById('backtest-loading');
+            const error = document.getElementById('backtest-error');
+            const results = document.getElementById('backtest-results');
+            
+            loading.classList.add('show');
+            error.classList.remove('show');
+            results.classList.remove('show');
+            
+            // Collect form data
+            const formData = {
+                start_date: document.getElementById('start_date').value,
+                end_date: document.getElementById('end_date').value,
+                optimize: document.getElementById('optimize').checked
+            };
+            
+            // Collect weights if provided and not optimizing
+            if (!formData.optimize) {
+                const weights = {};
+                const weightInputs = ['historical_avg', 'yoy_growth', 'weather_impact', 'google_trends', 'gas_prices'];
+                let hasWeights = false;
+                weightInputs.forEach(key => {
+                    const value = parseFloat(document.getElementById('backtest_weight_' + key).value);
+                    if (value && !isNaN(value)) {
+                        weights[key] = value;
+                        hasWeights = true;
+                    }
+                });
+                if (hasWeights) formData.weights = weights;
+            }
+            
+            try {
+                const response = await fetch('/api/backtest', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                
+                loading.classList.remove('show');
+                
+                if (!response.ok) {
+                    error.textContent = data.error || 'An error occurred';
+                    error.classList.add('show');
+                    return;
+                }
+                
+                // Display results
+                displayBacktestResults(data);
+                results.classList.add('show');
+            } catch (err) {
+                loading.classList.remove('show');
+                error.textContent = 'Network error: ' + err.message;
+                error.classList.add('show');
+            }
+        });
+        
+        function displayBacktestResults(data) {
+            const results = document.getElementById('backtest-results');
+            
+            let html = `
+                <h3>Backtest Results</h3>
+                
+                <div class="result-section">
+                    <h4>Period</h4>
+                    <p><strong>Start:</strong> ${data.period.start} | <strong>End:</strong> ${data.period.end}</p>
+                    <p><strong>Sample Size:</strong> ${data.period.sample_size} days</p>
+                    <p><strong>TSA Data Type:</strong> ${data.tsa_data_type || 'Unknown'}</p>
+                </div>
+                
+                <div class="result-section">
+                    <h4>Model Performance</h4>
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <label>Mean Absolute Error</label>
+                            <div class="value">${data.metrics.mae} passengers</div>
+                        </div>
+                        <div class="result-item">
+                            <label>Root Mean Squared Error</label>
+                            <div class="value">${data.metrics.rmse} passengers</div>
+                        </div>
+                        <div class="result-item">
+                            <label>Mean Absolute % Error</label>
+                            <div class="value">${data.metrics.mape}</div>
+                        </div>
+                        <div class="result-item">
+                            <label>Accuracy within 5%</label>
+                            <div class="value">${data.metrics.within_5pct}</div>
+                        </div>
+                        <div class="result-item">
+                            <label>Accuracy within 10%</label>
+                            <div class="value">${data.metrics.within_10pct}</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="result-section">
+                    <h4>Feature Weights</h4>
+                    <div class="result-grid">
+                        ${Object.entries(data.weights).map(([key, value]) => `
+                            <div class="result-item">
+                                <label>${key.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}</label>
+                                <div class="value">${value}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                
+                <div class="result-section">
+                    <h4>Sample Predictions (Last 10 Days)</h4>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Actual</th>
+                                    <th>Predicted</th>
+                                    <th>Error</th>
+                                    <th>% Error</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.sample_predictions.map(row => `
+                                    <tr>
+                                        <td>${row.date}</td>
+                                        <td>${row.actual}</td>
+                                        <td>${row.predicted}</td>
+                                        <td>${row.error}</td>
+                                        <td>${row.pct_error}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            results.innerHTML = html;
+        }
+        
+        // Set default dates
+        const today = new Date();
+        const tomorrow = new Date(today);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        
+        document.getElementById('date').value = tomorrow.toISOString().split('T')[0];
+        document.getElementById('start_date').value = '2023-01-01';
+        document.getElementById('end_date').value = today.toISOString().split('T')[0];
+    </script>
+</body>
+</html>
+
